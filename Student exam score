@@ -1,0 +1,63 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+np.random.seed(1)
+
+students = ["Student_" + str(i) for i in range(1, 21)]
+
+df = pd.DataFrame({
+    "Name": students,
+    "Math": np.random.randint(40, 100, 20),
+    "Science": np.random.randint(40, 100, 20),
+    "English": np.random.randint(40, 100, 20),
+    "Computer": np.random.randint(40, 100, 20)
+})
+
+df["Total"] = df[["Math","Science","English","Computer"]].sum(axis=1)
+df["Average"] = df["Total"] / 4
+
+print(df)
+print(df.describe())
+
+high = df[df["Average"] >= 75]
+low = df[df["Average"] < 50]
+
+print("\nHigh Performers:")
+print(high[["Name","Average"]])
+
+print("\nLow Performers:")
+print(low[["Name","Average"]])
+
+subject_mean = df[["Math","Science","English","Computer"]].mean()
+print("\nSubject Averages:")
+print(subject_mean)
+
+plt.figure()
+subject_mean.plot(kind='bar')
+plt.title("Average Marks per Subject")
+plt.show()
+
+plt.figure()
+plt.plot(df["Total"], marker='o')
+plt.title("Total Marks of Students")
+plt.show()
+
+plt.figure()
+plt.hist(df["Average"], bins=5)
+plt.title("Distribution of Average Marks")
+plt.show()
+
+plt.figure()
+totals = df[["Math","Science","English","Computer"]].sum()
+plt.pie(totals, labels=totals.index, autopct='%1.1f%%')
+plt.title("Subject Contribution")
+plt.show()
+
+print("\nHighest scoring subject:", subject_mean.idxmax())
+print("Lowest scoring subject:", subject_mean.idxmin())
+print("Number of high performers:", len(high))
+print("Number of low performers:", len(low))
+
+top = df.loc[df["Total"].idxmax()]
+print("Top student:", top["Name"], "with", top["Total"], "marks")
